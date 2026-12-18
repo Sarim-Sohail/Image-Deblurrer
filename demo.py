@@ -30,65 +30,57 @@ HTML_PAGE = r"""<!doctype html>
   <title>Image Deblurrer | MIMO-UNet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #131314;
-      --surface: #1e1f20;
-      --surface-2: #282a2c;
-      --outline: #3c4043;
-      --text: #e3e3e3;
-      --muted: #c4c7c5;
-      --dim: #8e918f;
-      --primary: #8ab4f8;
-      --primary-container: #0842a0;
-      --on-primary-container: #d3e3fd;
-      --success: #81c995;
-      --success-container: #0f5223;
-      --error: #f28b82;
+      --bg: #141416;
+      --chrome: #1b1b1e;
+      --hover: #242429;
+      --line: #2a2a30;
+      --ink: #ececef;
+      --ink-2: #9b9ba6;
+      --ink-3: #686873;
+      --accent: #e8833a;
+      --accent-soft: rgba(232, 131, 58, 0.14);
+      --ok: #52c49b;
+      --danger: #e06c75;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
-      color: var(--text);
-      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 13.5px;
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
     header {
-      height: 56px;
-      padding: 0 20px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--outline);
+      height: 46px;
+      padding: 0 18px;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 15px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 13.5px; }
+    .brand-mark { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
     .badge {
-      font-family: 'Roboto Mono', monospace;
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--primary-container);
-      color: var(--on-primary-container);
+      color: var(--ink-2);
     }
     .status-pill {
-      font-family: 'Roboto Mono', monospace;
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--outline);
-      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-2);
     }
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 330px;
+      grid-template-columns: 1fr 312px;
       min-height: 0;
     }
     .viewer-col {
@@ -97,16 +89,15 @@ HTML_PAGE = r"""<!doctype html>
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
     }
     .compare-stage {
       position: relative;
       width: 100%;
       max-width: 980px;
       aspect-ratio: 16 / 9;
-      background: #0b0c0d;
-      border: 1px solid var(--outline);
-      border-radius: 12px;
+      background: #0c0c0e;
+      border: 1px solid var(--line);
       overflow: hidden;
       user-select: none;
       cursor: ew-resize;
@@ -129,8 +120,8 @@ HTML_PAGE = r"""<!doctype html>
       top: 0;
       bottom: 0;
       left: 50%;
-      width: 2px;
-      background: var(--primary);
+      width: 1.5px;
+      background: var(--accent);
       pointer-events: none;
     }
     .handle {
@@ -138,127 +129,111 @@ HTML_PAGE = r"""<!doctype html>
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #062e6f;
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #141416;
       display: grid;
       place-items: center;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 13px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
       pointer-events: none;
     }
     .corner-tag {
       position: absolute;
-      top: 12px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(19, 19, 20, 0.85);
-      border: 1px solid var(--outline);
-      font-size: 11.5px;
-      font-weight: 500;
+      bottom: 10px;
+      padding: 3px 8px;
+      background: rgba(20, 20, 22, 0.82);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
       pointer-events: none;
     }
-    .corner-tag.left { left: 12px; color: var(--error); }
-    .corner-tag.right { right: 12px; color: var(--success); }
+    .corner-tag.left { left: 10px; color: var(--danger); }
+    .corner-tag.right { right: 10px; color: var(--ok); }
     .slider-row {
       width: 100%;
       max-width: 980px;
       display: flex;
       align-items: center;
       gap: 12px;
-      color: var(--muted);
-      font-size: 12px;
+      color: var(--ink-3);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
     }
-    .slider-row input { flex: 1; accent-color: var(--primary); }
+    .slider-row input { flex: 1; accent-color: var(--accent); height: 3px; }
     aside {
-      background: var(--surface);
-      border-left: 1px solid var(--outline);
-      padding: 16px;
+      background: var(--chrome);
+      border-left: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 16px;
       overflow-y: auto;
     }
+    .block {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .block:last-child { border-bottom: none; }
     .section-title {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
     }
-    .card {
-      background: var(--surface-2);
-      border: 1px solid var(--outline);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .metric {
-      background: var(--bg);
-      border: 1px solid var(--outline);
-      border-radius: 8px;
-      padding: 9px 10px;
-    }
-    .metric-label { font-size: 11px; color: var(--dim); display: block; margin-bottom: 3px; }
-    .metric-val { font-family: 'Roboto Mono', monospace; font-size: 15px; font-weight: 600; }
-    .metric-val.good { color: var(--success); }
-    .sample-list { display: flex; flex-direction: column; gap: 6px; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+    .metric-label { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 2px; }
+    .metric-val { font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 500; }
+    .metric-val.good { color: var(--ok); }
+    .sample-list { display: flex; flex-direction: column; }
     .sample-btn {
       text-align: left;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--outline);
-      border-radius: 8px;
-      padding: 8px 10px;
+      background: transparent;
+      color: var(--ink-2);
+      border: none;
+      border-bottom: 1px solid var(--line);
+      padding: 7px 4px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: 'Roboto Mono', monospace;
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 11.5px;
     }
-    .sample-btn:hover { background: var(--surface-2); }
+    .sample-btn:last-child { border-bottom: none; }
+    .sample-btn:hover { color: var(--ink); background: var(--hover); }
     .sample-btn.active {
-      background: var(--primary-container);
-      border-color: var(--primary);
-      color: var(--on-primary-container);
-    }
-    .upload-box {
-      border: 1px dashed var(--outline);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--bg);
+      color: var(--ink);
+      padding-left: 8px;
+      border-left: 2px solid var(--accent);
+      background: var(--accent-soft);
     }
     .btn {
-      height: 36px;
-      border-radius: 8px;
+      height: 32px;
+      border-radius: 4px;
       border: none;
-      background: var(--primary);
-      color: #062e6f;
-      font-family: 'Roboto', sans-serif;
-      font-weight: 500;
-      font-size: 13px;
+      background: var(--accent);
+      color: #141416;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-weight: 600;
+      font-size: 12.5px;
       cursor: pointer;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .hint { font-size: 11.5px; color: var(--dim); line-height: 1.45; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hint { font-size: 11.5px; color: var(--ink-3); line-height: 1.48; }
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
-      aside { border-left: none; border-top: 1px solid var(--outline); }
+      aside { border-left: none; border-top: 1px solid var(--line); }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
+      <span class="brand-mark"></span>
       <span>Image Deblurrer</span>
       <span class="badge">MIMO-UNet</span>
     </div>
@@ -278,45 +253,43 @@ HTML_PAGE = r"""<!doctype html>
         <span class="corner-tag right">MIMO-UNet Output</span>
       </div>
       <div class="slider-row">
-        <span>Before</span>
+        <span>BEFORE</span>
         <input id="wipe" type="range" min="0" max="100" value="50" />
-        <span>After</span>
+        <span>AFTER</span>
       </div>
     </section>
 
     <aside>
-      <div>
+      <div class="block">
         <div class="section-title">Sharpness Metrics</div>
         <div class="metrics">
-          <div class="metric">
+          <div>
             <span class="metric-label">Laplacian Gain</span>
             <span id="m-lap" class="metric-val good">-</span>
           </div>
-          <div class="metric">
+          <div>
             <span class="metric-label">Tenengrad Gain</span>
             <span id="m-ten" class="metric-val good">-</span>
           </div>
-          <div class="metric">
+          <div>
             <span class="metric-label">Input Variance</span>
             <span id="m-blur" class="metric-val">-</span>
           </div>
-          <div class="metric">
+          <div>
             <span class="metric-label">Output Variance</span>
             <span id="m-sharp" class="metric-val">-</span>
           </div>
         </div>
       </div>
 
-      <div>
+      <div class="block">
         <div class="section-title">Live Inference</div>
-        <div class="upload-box">
-          <input id="file-input" type="file" accept="image/*" hidden />
-          <button id="upload-btn" class="btn">Upload &amp; Deblur Image</button>
-          <p id="upload-hint" class="hint">Uses MIMO-UNet.pkl with automatic padding and tiled blending.</p>
-        </div>
+        <input id="file-input" type="file" accept="image/*" hidden />
+        <button id="upload-btn" class="btn">Upload &amp; Deblur Image</button>
+        <p id="upload-hint" class="hint">Uses MIMO-UNet.pkl with automatic reflect-padding and tiled blending.</p>
       </div>
 
-      <div>
+      <div class="block">
         <div class="section-title">Bundled GoPro Samples</div>
         <div id="sample-list" class="sample-list"></div>
       </div>
@@ -387,7 +360,7 @@ HTML_PAGE = r"""<!doctype html>
       data.samples.forEach((s, idx) => {
         const btn = document.createElement('button');
         btn.className = 'sample-btn';
-        btn.innerHTML = `<span>${s.label}</span><span style="color:var(--success)">${s.metrics.laplacian_gain.toFixed(2)}x</span>`;
+        btn.innerHTML = `<span>${s.label}</span><span style="color:var(--ok)">${s.metrics.laplacian_gain.toFixed(2)}x</span>`;
         btn.addEventListener('click', () => selectSample(s, btn));
         sampleList.appendChild(btn);
         if (idx === 0) selectSample(s, btn);
